@@ -31,6 +31,8 @@ ds.hpc.status <- function(conns, job_id) {
       error = function(e) NULL)
     !is.null(reference) && .ds_is_tracking_id(as.character(reference))
   }, logical(1))]
+  results <- .ds_transform_site_results(results, .ds_private_status,
+    sites = setdiff(names(results), tracking_sites))
   results <- .ds_transform_site_results(results, .ds_tracking_status,
     sites = tracking_sites)
   errors <- attr(results, "ds_errors") %||% list()
@@ -44,4 +46,22 @@ ds.hpc.status <- function(conns, job_id) {
   }
   if (length(errors)) attr(results, "ds_errors") <- errors
   dshpc_result(per_site = results)
+}
+
+
+# Normalize capability status through the same bounded state/error contract as wait.
+.ds_private_status <- function(x) {
+  states <- c("PENDING", "RUNNING", "CLONING", "FINISHED", "PUBLISHED", "FAILED", "CANCELLED")
+  terminal <- c("FINISHED", "PUBLISHED", "FAILED", "CANCELLED")
+  if (!is.list(x) || is.object(x) || !is.character(x$state) || length(x$state) != 1L ||
+      is.na(x$state) || !x$state %in% states || !is.logical(x$is_done) ||
+      length(x$is_done) != 1L || is.na(x$is_done) ||
+      !identical(unname(x$is_done), x$state %in% terminal))
+    stop("Invalid private status response.", call. = FALSE)
+  error <- x$error %||% NA_character_
+  if (!is.character(error) || length(error) != 1L ||
+      (!is.na(error) && !identical(unname(error), "Job execution failed.")))
+    stop("Invalid private status response.", call. = FALSE)
+  list(state = as.character(x$state), is_done = as.logical(x$is_done),
+    error = as.character(error))
 }

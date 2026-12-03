@@ -1,3 +1,15 @@
+# dsHPCClient 0.5.0
+
+* Remains an observer: domain clients submit workflows; no analyst runner, job,
+  shell, or backend builder was added. Compatible with dsHPC 0.5.0 root_v1.
+* Private status and wait now share a closed state/error schema, strip extra
+  remote fields, and reject contradictory completion flags or arbitrary errors.
+* Wait validates finite non-negative timing values and caps its final sleep to
+  the remaining timeout. Transport errors remain generic per-site failures.
+* Migration: shared roots retain queued/running/terminal; terminal alone does
+  not mean success. Use result() to check publication readiness. Private job
+  states retain the uppercase compatibility vocabulary. No analyst API rename.
+
 # dsHPCClient 0.4.0
 
 * Restored `ds.hpc.list()`, `ds.hpc.summary()` and dsHPC Studio on the new

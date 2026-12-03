@@ -132,6 +132,26 @@ is neither a tracking id nor an access credential.
 ## For Domain Package Developers
 
 Domain packages should expose their own DataSHIELD methods and compose dsHPC
-workflows server-side through `dsHPC::hpcSubmitInternal()`. The generic legacy
+workflows server-side through the dsHPC 0.5.0 SDK `dsHPC::ds_submit()`
+(or the compatible `hpcSubmitInternal()` API). See the server package SDK.md. The generic legacy
 `hpcSubmitDS()` and `hpcLoadOutputDS()` entry points always fail, including on
 deployments whose persisted allowlist still mentions them.
+
+
+## State and error contract in 0.5.0
+
+Shared roots expose only `queued`, `running`, and `terminal`. A terminal root
+can represent success or failure: call `ds.hpc.result()` to check `ready` and
+the fixed failure message. Private compatibility status retains `PENDING`,
+`RUNNING`, `CLONING`, `FINISHED`, `PUBLISHED`, `FAILED`, and `CANCELLED`.
+Both status and wait reject invalid states and inconsistent completion flags.
+Remote paths, command arguments, exception text and bearer values are never
+included in transport errors. Per-site failures remain in the `ds_errors`
+attribute of `result$per_site`.
+
+Use a named vector of public tracking IDs when sites return different IDs.
+Reconnect through those saved IDs and fresh domain authorization; an old
+server-session symbol does not recover its former object. `load_output()`
+assigns an opaque server reference and does not download the underlying data.
+Wait accepts finite non-negative seconds, including a zero timeout for an
+immediate status query.

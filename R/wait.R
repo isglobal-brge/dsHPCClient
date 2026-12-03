@@ -17,6 +17,14 @@
 #' }
 #' @export
 ds.hpc.wait <- function(conns, job_id, timeout = 3600, poll_interval = 5) {
+  for (value in list(timeout, poll_interval)) {
+    if (!is.numeric(value) || length(value) != 1L || is.na(value) ||
+        !is.finite(value) || value < 0)
+      stop("timeout and poll_interval must be finite non-negative seconds.", call. = FALSE)
+  }
+  if (!length(conns) || is.null(names(conns)) || anyNA(names(conns)) ||
+      any(!nzchar(names(conns))) || anyDuplicated(names(conns)))
+    stop("Connections require unique non-empty node names.", call. = FALSE)
   deadline <- Sys.time() + timeout
   srv_names <- names(conns)
   done <- stats::setNames(rep(FALSE, length(srv_names)), srv_names)
@@ -41,7 +49,7 @@ ds.hpc.wait <- function(conns, job_id, timeout = 3600, poll_interval = 5) {
             stop("Mismatched tracking response.", call. = FALSE)
           }
           status
-        } else value
+        } else .ds_private_status(value)
       }, error = function(e) NULL)
 
       if (is.null(st)) next
@@ -55,7 +63,8 @@ ds.hpc.wait <- function(conns, job_id, timeout = 3600, poll_interval = 5) {
       }
     }
     if (all(done)) break
-    Sys.sleep(poll_interval)
+    remaining <- max(0, as.numeric(difftime(deadline, Sys.time(), units = "secs")))
+    Sys.sleep(min(poll_interval, remaining))
   }
   if (!all(done)) warning("Timeout on: ", paste(srv_names[!done], collapse=", "), call.=FALSE)
   ds.hpc.status(conns, job_id)
