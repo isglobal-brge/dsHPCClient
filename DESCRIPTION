@@ -26,6 +26,9 @@ Imports:
     DSI,
     jsonlite
 Suggests:
+    pkgdown,
+    rmarkdown,
+    knitr,
     shiny,
     opalr,
     DSOpal,
@@ -36,3 +39,6 @@ Suggests:
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
+URL: https://isglobal-brge.github.io/dsHPCClient/,
+    https://github.com/isglobal-brge/dsHPCClient
+VignetteBuilder: knitr

@@ -1,0 +1,63 @@
+---
+title: "Observe a public imaging run"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Observe a public imaging run}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+After login, the imaging tutorial saved `saved_reference <- run$reference()`.
+This article uses that actual public-sample run and fresh Resource authorization
+from the recovery tutorial. Tracking IDs are public, not data-access credentials.
+
+
+``` r
+tracking_ids <- saved_reference$tracking_ids
+dsHPCClient::ds.hpc.status(conns, tracking_ids)
+#> dshpc_result
+#>   Servers: site_a, site_b
+#>   site_a: terminal
+#>   site_b: terminal
+```
+
+A shared root reports queued/running/terminal. Terminal includes failed work;
+inspect domain publication before assigning measurements. Inspect output classes
+and controlled results separately:
+
+
+``` r
+dsHPCClient::ds.hpc.outputs(conns, tracking_ids)
+#> dshpc_result
+#>   Servers: site_a, site_b
+#>   site_a: 1 reusable output(s)
+#>            name          kind  classification
+#>      output_001 server_object server_reusable
+#>   site_b: 1 reusable output(s)
+#>            name          kind  classification
+#>      output_001 server_object server_reusable
+dsHPCClient::ds.hpc.result(conns, tracking_ids)
+#> dshpc_result
+#>   Servers: site_a, site_b
+#>   site_a: <list> with 3 element(s)
+#>   site_b: <list> with 3 element(s)
+```
+
+Imaging results are server-reusable, so the shared result has no feature values.
+Assign the fixed public alias as an opaque server object:
+
+
+``` r
+dsHPCClient::ds.hpc.load_output(
+  conns,
+  tracking_ids,
+  output_name = "output_001",
+  symbol = "reusable"
+)
+```
+
+A trusted domain package must reauthorize that reference. The default shared
+policy permits cross-session observation/reuse of roots; scoped disables this
+whole API. Neither policy makes patient rows downloadable. These results come
+from the real public-sample DSLite run, with signed local scheduler simulation
+and no hardware-confidentiality claim.

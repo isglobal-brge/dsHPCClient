@@ -1,0 +1,34 @@
+url: https://isglobal-brge.github.io/dsHPCClient/
+template:
+  bootstrap: 5
+destination: site
+reference:
+- title: 'Analyst: logical workflows and reuse'
+  contents:
+  - ds.hpc.capabilities
+  - ds.hpc.list
+  - ds.hpc.load_output
+  - ds.hpc.outputs
+  - ds.hpc.result
+  - ds.hpc.status
+  - ds.hpc.studio
+  - ds.hpc.studio_data
+  - ds.hpc.summary
+  - ds.hpc.wait
+- title: 'Operator: optional node administration'
+  contents:
+  - ds.hpc.admin.cancel
+  - ds.hpc.admin.list
+- title: 'Analyst: prepared execution units'
+  contents:
+  - ds.hpc.unit.destroy
+  - ds.hpc.unit.init
+- title: Capability-scoped and compatibility interfaces
+  contents:
+  - ds.hpc.job_id
+  - ds.hpc.logs
+  - ds.hpc.scheduler_status
+articles:
+- title: Analyst observation
+  contents:
+  - observing-runs

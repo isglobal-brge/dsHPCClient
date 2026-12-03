@@ -1,3 +1,15 @@
+# dsHPCClient 0.5.0: migration by role
+
+* **Analyst:** use domain submissions and public per-site tracking IDs. Shared
+  status is queued/running/terminal; check domain publication before consuming.
+  Saved IDs are public references, while private compatibility capabilities are
+  secrets. Server output assignment remains opaque.
+* **Administrator:** shared/scoped is a node policy, not a client-side owner filter.
+  Remote admin functions require a separate node-wide key and should be exposed
+  only on an operator profile. No key is required for ordinary observation.
+* **Developer:** use the server SDK for composition/submission. Client observation
+  never accepts arbitrary commands, paths, engines or scheduler overrides.
+
 # dsHPCClient 0.5.0
 
 * Remains an observer: domain clients submit workflows; no analyst runner, job,
