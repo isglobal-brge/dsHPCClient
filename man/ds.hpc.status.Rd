@@ -29,3 +29,7 @@ ds.hpc.status(conns["site1"], id)       # shared root, no token
 ds.hpc.status(conns, private_bearers)    # private compatibility path
 }
 }
+
+\details{Shared roots expose queued/running/terminal; terminal does not imply success.
+Private status uses a closed uppercase state vocabulary. Both paths reject invalid
+completion flags and retain only their defined status/error fields.}

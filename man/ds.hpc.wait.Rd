@@ -12,9 +12,9 @@ ds.hpc.wait(conns, job_id, timeout = 3600, poll_interval = 5)
 \item{job_id}{Character; public tracking id, private workflow symbol/bearer,
 or a named per-server vector.}
 
-\item{timeout}{Numeric timeout in seconds.}
+\item{timeout}{Finite non-negative timeout in seconds; zero queries status immediately.}
 
-\item{poll_interval}{Numeric polling interval in seconds.}
+\item{poll_interval}{Finite non-negative polling interval in seconds; final sleep is capped to the remaining timeout.}
 }
 \value{
 A \code{dshpc_result} status object from \code{ds.hpc.status()}.
